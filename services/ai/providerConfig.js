@@ -33,8 +33,11 @@ export const PROVIDER_CONFIG = [
     provider: "openrouter",
     type:     "text",
     models: [
-      "openai/gpt-oss-20b:free",
-      "nvidia/nemotron-nano-9b-v2:free",
+      // "openai/gpt-oss-20b:free" was 404ing — OpenRouter's own error
+      // message says to drop the ":free" suffix, the base slug is free.
+      "openai/gpt-oss-20b",
+      // "nvidia/nemotron-nano-9b-v2:free" no longer exists (404, no
+      // endpoints) — removed, no direct replacement found.
       "google/gemma-4-26b-a4b-it:free",
       "google/gemma-4-31b-it:free",
       "nvidia/nemotron-3-super-120b-a12b:free",
@@ -46,6 +49,9 @@ export const PROVIDER_CONFIG = [
       "nvidia/nemotron-3-ultra-550b-a55b:free",
       "z-ai/glm-5.2:free",
       "cohere/north-mini-code:free",
+      "inclusionai/ling-3.0-flash-fin:free",
+      "thinkingmachines/inkling-small:free",
+      "minimax/minimax-m3:free",
     ],
     accounts: envKeys("openrouter-api-key", 14).map((k) => ({
       id:   `openrouter-acc-${k.id.split("-").pop()}`,

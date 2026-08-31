@@ -6,6 +6,33 @@
  * Requires accountId + API token per account.
  */
 
+// Cloudflare's response shape for data.result.response isn't always a
+// plain string for every model — this previously assumed it always
+// was and crashed with ".trim is not a function" when it wasn't.
+// Handles the common shapes defensively instead of guessing one, and
+// fails with a clear, debuggable message (including the actual shape)
+// if something genuinely unexpected comes back.
+const extractText = (result) => {
+  const value = result?.response;
+
+  if (typeof value === "string") return value.trim();
+
+  if (Array.isArray(value)) {
+    // Some models return an array of strings or {text/content} chunks
+    const joined = value
+      .map((item) => (typeof item === "string" ? item : item?.text || item?.content || ""))
+      .join("");
+    return joined.trim();
+  }
+
+  if (value && typeof value === "object") {
+    const nested = value.text || value.content || value.message;
+    if (typeof nested === "string") return nested.trim();
+  }
+
+  throw new Error(`Unexpected Cloudflare response shape: ${JSON.stringify(result)?.slice(0, 200)}`);
+};
+
 export const generateText = async ({ secret, accountCfId, model, messages, maxTokens = 300, temperature = 0.7 }) => {
   if (!accountCfId) throw new Error("Cloudflare account ID missing");
 
@@ -27,7 +54,7 @@ export const generateText = async ({ secret, accountCfId, model, messages, maxTo
   }
 
   const data = await res.json();
-  const text = data?.result?.response?.trim();
+  const text = extractText(data?.result);
   if (!text) throw new Error("Empty response from Cloudflare");
   return text;
 };
@@ -56,7 +83,12 @@ export const generateVision = async ({ secret, accountCfId, model, imageBase64, 
   }
 
   const data = await res.json();
-  const text = data?.result?.description?.trim() || data?.result?.response?.trim();
+  let text;
+  try {
+    text = extractText({ response: data?.result?.description || data?.result?.response });
+  } catch {
+    text = null;
+  }
   if (!text) throw new Error("Empty vision response from Cloudflare");
   return text;
 };
