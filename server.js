@@ -66,8 +66,14 @@ async function startServer() {
     await connectDB();
     await ensureLockedSections();
     initSocket(httpServer);
-    httpServer.listen(5000, () => {
-      console.log("🚀 Server running on port 5000");
+    // Render assigns a port dynamically via process.env.PORT and expects
+    // the app to bind to it — a hardcoded port here meant Render's port
+    // scanner never found anything listening where it was actually
+    // checking, causing deploys to time out with "no open ports
+    // detected." Falls back to 5000 for local dev where PORT isn't set.
+    const PORT = process.env.PORT || 5000;
+    httpServer.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
     });
     startWhatsApp();
   } catch (error) {
