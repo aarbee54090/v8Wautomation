@@ -118,6 +118,20 @@ export const sendMediaForIntent = async (jid, category) => {
 
     logger.info(`✅ Media sent for: ${category}`);
   } catch (err) {
-    logger.error(`❌ Failed to send media for ${category}:`, err.message);
+    logger.error(`❌ Failed to send media for ${category}: ${err.message}`);
+
+    // Never leave the customer with total silence just because the
+    // images failed to send — this was previously caught and only
+    // logged, meaning zero reply AND the job still got marked as
+    // "replied" (no retry, no fallback, nothing). Send a text
+    // explanation instead so they at least know something's up.
+    try {
+      await sendMessage(
+        jid,
+        "Sorry sir, image pathauna ali samasya bhayo 🙏 Feri try garnus, ki team le chaadai follow up garne cha."
+      );
+    } catch (notifyErr) {
+      logger.error(`❌ Also failed to send fallback text for ${category}: ${notifyErr.message}`);
+    }
   }
 };

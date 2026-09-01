@@ -25,12 +25,17 @@ export const handleIncomingImage = async (msg, sock, jid, senderName) => {
     // Download failed (expired media, decryption issue, etc.) — never
     // leave the customer with silence. Buffer their caption (or a
     // placeholder) as text so the normal flow still produces a reply.
+    // Same guidance as the text-decrypt-failure note in baileysClient.js:
+    // if OTHER real messages land in the same batch as this note, the
+    // AI should ignore the note entirely rather than leading with an
+    // unnecessary "couldn't read your message" when real content came
+    // through fine.
     const caption = msg.message?.imageMessage?.caption?.trim();
     bufferMessage(
       cleanJid,
       caption
-        ? `[Customer sent an image that could not be downloaded. Their caption: "${caption}"]`
-        : `[Customer sent an image but it could not be downloaded — acknowledge it and politely ask them to resend the photo]`
+        ? `[SYSTEM NOTE: customer sent an image that could not be downloaded. Their caption: "${caption}" — respond to the caption normally. If there are ALSO other real customer messages in this same batch, respond to those too and don't dwell on the failed image.]`
+        : `[SYSTEM NOTE: customer sent an image that could not be downloaded. If this note is the ONLY thing in this batch, briefly acknowledge it and ask them to resend the photo — one short message. If there are ALSO other real customer messages in this same batch, IGNORE this note entirely and just respond normally to those instead.]`
     );
   }
 };

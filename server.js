@@ -62,19 +62,23 @@ app.use("/api/addons", addonRoutes);
 app.use("/api/pricing", pricingRoutes);
 
 async function startServer() {
+  const PORT = process.env.PORT || 5000;
+
+  // Bind the port FIRST, before any slower async setup (DB connect,
+  // prompt sync, WhatsApp startup). Render's port scanner has a fairly
+  // tight timeout — if it fires before the port is bound, it logs a
+  // "no open ports detected" warning even though the app goes on to
+  // start successfully moments later. Binding immediately means the
+  // scanner finds it right away regardless of how long the rest of
+  // startup takes.
+  httpServer.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+  });
+
   try {
     await connectDB();
     await ensureLockedSections();
     initSocket(httpServer);
-    // Render assigns a port dynamically via process.env.PORT and expects
-    // the app to bind to it — a hardcoded port here meant Render's port
-    // scanner never found anything listening where it was actually
-    // checking, causing deploys to time out with "no open ports
-    // detected." Falls back to 5000 for local dev where PORT isn't set.
-    const PORT = process.env.PORT || 5000;
-    httpServer.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-    });
     startWhatsApp();
   } catch (error) {
     console.error("❌ Failed to start server:", error);
