@@ -90,7 +90,7 @@ const attachWorkerHandlers = (worker, label, connection) => {
         const { sendMessage } = await import("./whatsappService.js");
         await sendMessage(
           job.data.jid,
-          "Sorry, hamro system ma ali samasya bhayo 🙏 Kripaya फेरि message pathaunuhos, hami turuntai herchhau!"
+          "we will respond soon in few minutes please wait ! "
         );
       } catch (notifyErr) {
         logger.error(`❌ [${label}] Could not send failure notice to ${job.data.jid}: ${notifyErr.message}`);

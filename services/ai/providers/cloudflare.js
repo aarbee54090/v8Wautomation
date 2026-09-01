@@ -30,6 +30,12 @@ const extractText = (result) => {
     if (typeof nested === "string") return nested.trim();
   }
 
+  // OpenAI-compatible shape — some Cloudflare Workers AI models return
+  // this instead of the classic { response: "..." } shape. Confirmed
+  // via a real logged error, not a guess: { choices: [{ message: { content } }] }.
+  const choiceContent = result?.choices?.[0]?.message?.content;
+  if (typeof choiceContent === "string") return choiceContent.trim();
+
   throw new Error(`Unexpected Cloudflare response shape: ${JSON.stringify(result)?.slice(0, 200)}`);
 };
 

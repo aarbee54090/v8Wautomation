@@ -206,7 +206,7 @@ async function startWhatsApp() {
           logger.warn(`⚠️ Message from ${senderName} (${jid}) failed to decrypt (session not yet valid) — notifying customer`);
           handleIncomingMessage(
             jid,
-            "[SYSTEM NOTE: the customer's actual message could not be received due to a temporary WhatsApp connection issue on our end — briefly apologize and ask them to resend their message]",
+            "[SYSTEM NOTE: the customer's actual message could not be received due to a temporary WhatsApp connection issue on our end. Reply with ONLY a brief apology and a request to resend — one short message. Do NOT also re-ask other pending questions (quantity, quality, sport, etc.) in this same reply, even if some are still unanswered — just ask them to resend, nothing else combined in]",
             senderName
           ).catch((err) => logger.error("Error handling decrypt-failure stub:", err));
           continue;

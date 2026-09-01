@@ -33,11 +33,13 @@ export const PROVIDER_CONFIG = [
     provider: "openrouter",
     type:     "text",
     models: [
-      // "openai/gpt-oss-20b:free" was 404ing — OpenRouter's own error
-      // message says to drop the ":free" suffix, the base slug is free.
-      "openai/gpt-oss-20b",
-      // "nvidia/nemotron-nano-9b-v2:free" no longer exists (404, no
-      // endpoints) — removed, no direct replacement found.
+      // "openai/gpt-oss-20b:free" was 404ing, and dropping ":free" (my
+      // earlier fix) was WRONG — that's not a renamed free tier, it's
+      // a genuinely paid-only model now, which just failed differently
+      // (402 insufficient credits) instead of 404. Removed outright —
+      // no free variant of this one currently exists.
+      // "nvidia/nemotron-nano-9b-v2:free" also doesn't exist anymore
+      // (404, no endpoints) — removed, no direct replacement found.
       "google/gemma-4-26b-a4b-it:free",
       "google/gemma-4-31b-it:free",
       "nvidia/nemotron-3-super-120b-a12b:free",
